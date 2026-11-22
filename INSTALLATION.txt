@@ -1,0 +1,42 @@
+LA500A - simulation du compresseur optique JLM Audio LA500A (VST3)
+==================================================================
+
+INSTALLATION DANS CUBASE (Windows)
+
+1. Fermez Cubase.
+2. Copiez le dossier "LA500A.vst3" (le dossier entier) dans :
+       C:\Program Files\Common Files\VST3\
+   Windows demandera une autorisation administrateur : acceptez.
+3. Ouvrez Cubase. Le nouveau plugin est détecté au démarrage.
+   S'il n'apparaît pas : Studio > Gestionnaire de plug-ins VST > bouton
+   "Réanalyser tous les plug-ins" (ou relancez Cubase).
+4. Dans une piste audio (la basse, par exemple), ajoutez l'insert "LA500A"
+   (catégorie Dynamics, fabricant "Ali").
+
+UTILISATION (comme le module)
+
+- THRES (seuil) : de MIN à MAX, plus on tourne, plus ça compresse
+  (seuil de +20 dBu à MIN jusqu'à -20 dBu à MAX ; 5 = 0 dBu).
+- MAKEUP (gain) : rattrape le volume, de 0 dB (MIN) à +30 dB (MAX).
+- RATIO : inverseur à trois positions, dans l'ordre de la façade :
+  haut = 3:1, milieu = 10:1, bas = 5:1.
+- SC HPF : filtre sur la détection, haut = FLAT, milieu = 200 Hz, bas = 100 Hz.
+  Sur la basse, 100 ou 200 Hz laisse passer le grave sans le faire « pomper ».
+- Tirette ATTACK SLOW (pastille orange) : attaque environ 4 fois plus lente,
+  pour garder le claquement des notes.
+- Tirette STEREO LINK (pastille bleue) : sur une piste stéréo, les deux
+  côtés compressent ensemble.
+- METER : GR = réduction de gain, OFF = éteint, VU = niveau de sortie
+  (0 VU = +4 dBu).
+- INTERNE, TRANSFO : transformateur de sortie de la carte BIO500v2 (en
+  option sur le vrai module). Absent = cavalier, sortie directe de l'ampli.
+- Repère de niveau : 0 dBFS = +22 dBu (donc -18 dBFS = +4 dBu).
+- Le relâchement suit l'appareil : rapide après une note brève, beaucoup
+  plus lent (jusqu'à plusieurs secondes) après une longue compression.
+- Double-clic sur un bouton : retour à sa position par défaut.
+
+APPLICATION AUTONOME
+
+"LA500A.exe" permet de voir l'interface sans Cubase.
+Si Windows affiche "Windows a protégé votre ordinateur" : cliquez sur
+"Informations complémentaires" puis "Exécuter quand même".
