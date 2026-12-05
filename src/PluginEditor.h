@@ -3,10 +3,11 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
 
-// Interface inspirée de la façade du LA500A : VU-mètre commutable (GR / OFF / VU), inverseurs à trois positions
-// RATIO et SC HPF, boutons THRES et MAKEUP gradués de MIN à MAX (pointeur « tête de poulet », même course que
-// sur l'appareil), tirettes ATTACK SLOW et STEREO LINK.
-// Thème sombre, accent ambre, panneaux par fonction ; la fenêtre peut être agrandie.
+// Interface verticale dessinée comme la façade noire du LA500A (module 500 debout) :
+// VU-mètre à aiguille en haut (GR / OFF / VU), trois inverseurs RATIO, METER et SC HPF,
+// puis les deux gros boutons « tête de poulet » THRES et MAKEUP gradués de MIN à MAX,
+// avec leurs tirettes ATTACK SLOW (pastille orange) et STEREO LINK (pastille bleue).
+// Toute la façade est dessinée à une taille de référence (260 x 900) puis mise à l'échelle.
 class LaEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
@@ -16,17 +17,18 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
 
-    // bouton MIN-MAX à pointeur
+    // gros bouton noir à pointeur, gradué MIN … MAX
     class Knob : public juce::Slider
     {
     public:
         Knob (juce::String title, la500a::Kind kind);
         void paint (juce::Graphics&) override;
+        bool hitTest (int x, int y) override;
         juce::String title;
         la500a::Kind kind;
     };
 
-    // inverseur à trois positions (haut, milieu, bas)
+    // inverseur à trois positions (haut, milieu, bas), libellés à droite comme sur la façade
     class Toggle3 : public juce::Slider
     {
     public:
@@ -35,17 +37,17 @@ public:
         void mouseDown (const juce::MouseEvent&) override;
         void mouseDrag (const juce::MouseEvent&) override {}
         void mouseUp (const juce::MouseEvent&) override {}
+        void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override {}
         juce::String title;
         juce::StringArray labels;
     };
 
-    // tirette (bouton à tirer, avec pastille de couleur comme sur la façade)
+    // tirette : pastille de couleur (allumée quand elle est tirée)
     class Pull : public juce::ToggleButton
     {
     public:
-        Pull (juce::String title, juce::Colour dot, juce::String onText, juce::String offText);
+        Pull (juce::Colour dot);
         void paintButton (juce::Graphics&, bool over, bool down) override;
-        juce::String title, onText, offText;
         juce::Colour dot;
     };
 
@@ -58,10 +60,10 @@ public:
         juce::String caption;
     };
 
+    static constexpr int baseW = 260, baseH = 900;
+
 private:
     void timerCallback() override;
-
-    struct Panel { juce::String name; juce::Rectangle<int> bounds; };
 
     struct Content : public juce::Component
     {
@@ -79,11 +81,8 @@ private:
     std::unique_ptr<Pull> slow, link, transfo;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> sliderAtts;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>> buttonAtts;
-    std::vector<Panel> panels;
+    juce::TooltipWindow tooltips { this, 600 };
     float needle = -20.0f;
-
-public:
-    static constexpr int baseW = 1330, baseH = 300;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LaEditor)
 };
