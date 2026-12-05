@@ -6,6 +6,12 @@ emballée avec [JUCE](https://juce.com).
 
 ![Interface](docs/interface.png)
 
+L'interface reprend la façade noire de l'appareil, posée à la verticale comme un module 500 : VU-mètre à aiguille
+en haut, inverseurs RATIO / METER / SC HPF (cliquer au-dessus, au milieu ou en dessous du levier), puis les boutons
+THRES et MAKEUP. Les pastilles orange (ATTACK SLOW) et bleue (STEREO LINK) s'allument quand la tirette est tirée.
+La petite pastille TRANSFO en bas à droite est le réglage interne du transformateur de sortie.
+La fenêtre s'agrandit ou se réduit par le coin en bas à droite. Les paramètres n'ont pas changé depuis la v0.1.
+
 Commandes, comme la façade : THRES et MAKEUP (MIN à MAX), RATIO (3:1 / 10:1 / 5:1), SC HPF (FLAT / 200 Hz /
 100 Hz), METER (GR / OFF / VU), tirettes ATTACK SLOW et STEREO LINK ; en réglage interne, le transformateur de
 sortie optionnel de la BIO500v2. Repère de niveau : 0 dBFS = +22 dBu, 0 VU = +4 dBu.
