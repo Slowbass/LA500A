@@ -16,28 +16,35 @@ Commandes, comme la façade : THRES et MAKEUP (MIN à MAX), RATIO (3:1 / 10:1 / 
 100 Hz), METER (GR / OFF / VU), tirettes ATTACK SLOW et STEREO LINK ; en réglage interne, le transformateur de
 sortie optionnel de la BIO500v2. Repère de niveau : 0 dBFS = +22 dBu, 0 VU = +4 dBu.
 
-## Ce qui est simulé
+## Ce qui est simulé (v0.3, recalée sur le module d'Ali)
 
-| Étage | Modèle |
+Mesures du 2026-12-20 avec le plugin Mesure Avant / Mesure Après, THRES à 9 h et MAKEUP au minimum.
+Points = l'appareil, traits = le plugin :
+
+![Comparaison mesure / plugin](docs/comparaison_mesure_2026_12_20.png)
+
+| Étage | Modèle (mesuré) |
 |---|---|
-| Cellule optique | photorésistance en diviseur (gain = 1 / (1 + conductance)) ; légère distorsion (harmonique 2) qui monte avec la compression |
-| Détection | contre-réaction (courbe statique au ratio choisi, genou doux de 6 dB), filtre passe-haut 12 dB/octave commutable, persistance de la lumière (~20 ms) : le grave fait un peu « onduler » la cellule (≈ 0,7 % de distorsion à 40 Hz avec 4 dB de réduction), comme sur un vrai compresseur optique |
-| Attaque | ≈ 8 ms à 3:1, plus rapide à 10:1 ; environ 4 fois plus lente avec ATTACK SLOW |
-| Relâchement | en deux temps : une partie rapide (~60 ms), puis une mémoire lente de 0,5 à 5 s qui ne se charge que si la compression dure (dépendance au programme) |
-| Carte BIO500v2 | liaison 10 µF / 10 kΩ (−3 dB à 1,6 Hz), sortie symétrique de l'ampli discret JLM99V (écrêtage doux vers +27 dBu) |
-| Transfo de sortie (option) | flux magnétique intégré, saturation et hystérésis : ≈ 0,1 % à +16 dBu / 30 Hz, ≈ 0,7 % à +20 dBu |
+| Pente et seuil | dépendent de la position RATIO : 3:1 → pente réelle 2,4:1, coude à −8,8 dBFS ; 5:1 → 5,3:1, −13,3 dBFS ; 10:1 → 7,7:1, −13,9 dBFS (THRES à 9 h). Genou franc (1 dB). |
+| ATTACK SLOW | sur ce module, la tirette ne ralentit pas l'attaque : le coude descend de 6,9 dB, la pente s'adoucit (3,5:1 au lieu de 5,3:1), l'attaque et le relâchement sont un peu plus rapides et l'harmonique 2 monte fortement (−28 dB à 100 Hz avec 7 dB de réduction) |
+| Attaque | d'autant plus rapide que le dépassement est grand : 63 % en ~50 ms (5:1, salve à −10 dBFS), ~16 ms à 10:1, ~7 ms sur une salve forte |
+| Relâchement | en trois temps (~20 ms, ~55 ms, ~280 ms) ; la partie lente se charge si la compression dure. Retour complet en ~1 s |
+| Détection | lumière qui monte en ~2 ms (les crêtes brèves comptent moins, d'où la réaction mesurée au bruit rose) et persiste ~50 ms |
+| SC HPF 200 Hz | 1er ordre vers 220 Hz (mesuré : −7,6 dB de détection à 100 Hz) |
+| SC HPF 100 Hz | aucun effet mesuré sur le module (à vérifier) ; le plugin garde un 1er ordre à 100 Hz |
+| Ondulation de la cellule | harmonique 3 dans le grave en compression (−34 dB à 100 Hz avec 7 dB de réduction) |
+| Couleur de sortie | harmonique 3 dans le grave à bas niveau (−50 dB à 100 Hz / −20 dBFS), typique d'un transformateur, et chute du grave : −2,8 dB à 20 Hz, −0,8 dB à 50 Hz, −0,4 dB à 100 Hz |
+| Carte BIO500v2 | sortie symétrique de l'ampli discret JLM99V (écrêtage doux vers +27 dBu) ; MAKEUP au minimum = gain unité (mesuré) |
+| Transfo de sortie (réglage interne) | ancien modèle générique de saturation, désactivé par défaut (la couleur mesurée est déjà incluse) |
 
-![Courbes calculées](docs/courbes_calculees.png)
+Non reproduit : l'attaque plus lente d'une cellule « froide » (au repos depuis longtemps), mesurée à ~180 ms au lieu de ~50 ms.
 
-## Hypothèses (pas de données publiques)
+## Hypothèses restantes
 
-- Le schéma fourni est celui de la **BIO500v2**, la carte d'entrée/sortie commune aux compresseurs JLM au
-  format 500 ; la carte de compression du LA500A n'y figure pas. La cellule optique, les temps et la loi des
-  boutons sont donc estimés d'après le comportement connu des cellules de type T4.
-- **THRES** : seuil de +20 dBu (MIN) à −20 dBu (MAX) ; **MAKEUP** : 0 à +30 dB.
+- La carte de compression du LA500A n'a pas de schéma : le modèle est ajusté sur les mesures, pas calculé.
+- **THRES** : 4 dB par graduation (sur 10), calé à 9 h = 2 ; seul ce point a été mesuré. **MAKEUP** : 0 à +30 dB.
 - **Ordre des positions des inverseurs** lu sur la photo de la façade (haut / milieu / bas).
-- SC HPF supposé du 2e ordre (12 dB/octave).
-- Transformateur : modèle générique 1:1 attaqué par une source de faible impédance.
+- Outils et données du recalage : `outils/recalage_2026_12_20/`.
 
 ## Récupérer le plugin compilé
 
@@ -50,7 +57,7 @@ sortie optionnel de la BIO500v2. Repère de niveau : 0 dBFS = +22 dBu, 0 VU = +4
 | Dossier | Contenu |
 |---|---|
 | `dsp/la500a.dsp` | le traitement audio, en Faust |
-| `outils/` | mesures (`mesure.cpp`), rendu de fichiers (`rendu.cpp`), basse d'essai (`basse.py`), courbes (`courbes.py`) |
+| `outils/` | recalage sur mesures (`recalage_2026_12_20/`), mesures (`mesure.cpp`), rendu de fichiers (`rendu.cpp`), basse d'essai (`basse.py`), courbes (`courbes.py`) |
 | `generated/` | C++ produit automatiquement à partir du `.dsp` (ne pas modifier à la main) |
 | `src/` | l'enveloppe plugin : paramètres, interface |
 | `.github/workflows/build.yml` | la compilation automatique sur les machines Windows de GitHub |
